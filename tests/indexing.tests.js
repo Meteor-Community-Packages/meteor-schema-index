@@ -9,7 +9,7 @@ const profile = new SimpleSchema({
 });
 collection.attachSchema(new SimpleSchema({
   title: { type: String, index: -1 },
-  isbn: { type: String, optional: true, unique: true },
+  isbn: { type: String, label: 'ISBN', optional: true, unique: true },
   profile: { type: profile, optional: true },
   items: { type: Array, optional: true },
   'items.$': { type: Object },
@@ -72,6 +72,12 @@ describe('schema indexes', function () {
     expect((await collection.findOneAsync(second)).isbn).to.equal('two');
   });
 
+  it('formats the notUnique validation error with the field label', () => {
+    const context = collection.simpleSchema().newContext();
+    context.addValidationErrors([{ name: 'isbn', type: 'notUnique', value: 'duplicate' }]);
+    expect(context.keyErrorMessage('isbn')).to.equal('ISBN must be unique');
+  });
+
   it('awaits schema validation without a database write', async () => {
     const context = collection.simpleSchema().namedContext();
     await context.validate({ $set: { isbn: 'one' } }, { modifier: true });
@@ -116,6 +122,8 @@ describe('schema indexes', function () {
       target.attachSchema(new SimpleSchema({ title: String }));
       await target.insertAsync({ title: 'same' });
       await expectDuplicate(() => target.insertAsync({ title: 'same' }));
+      expect(await target.find({ title: 'same' }).countAsync()).to.equal(1);
+      expect(target.simpleSchema().namedContext().validationErrors()).to.have.lengthOf(0);
     });
   }
 });
