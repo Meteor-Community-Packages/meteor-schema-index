@@ -2,7 +2,11 @@
 
 ## 4.1.0
 
-New feature to disable indexing through setting a variable in Meteor settings
+Set `Meteor.settings.packages.collection2.disableIndexing` to `true` to skip automatic index creation and removal.
+
+## 4.0.1
+
+Added compatibility option with `aldeed:simple-schema` v3
 
 ## 4.0.0
 

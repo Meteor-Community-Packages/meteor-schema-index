@@ -59,7 +59,9 @@ All indexes are built in the background so indexing does *not* block other datab
 
 ## Disabling Indexing
 
-If you want to disable indexing via collection2 for your app you can set the following variable in your settings:
+To manage indexes yourself, set the following in your server settings before startup. Only boolean `true` disables automatic index creation and removal. This applies to every schema, including those attached by third-party packages, in development and production.
+
+Existing indexes remain in MongoDB. Without a unique index, MongoDB cannot enforce uniqueness for that field.
 
 ```js
 {
