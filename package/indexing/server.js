@@ -1,12 +1,13 @@
-import 'meteor/aldeed:collection2/dynamic';
 import { Meteor } from 'meteor/meteor';
 
 import './common';
 
 Collection2.on("schema.attached", (collection, ss) => {
+  if (Meteor.settings?.packages?.collection2?.disableIndexing === true) return;
+
   function ensureIndex(index, name, unique, sparse) {
     Meteor.startup(() => {
-      collection.createIndexAsync(index, {
+      return collection.createIndexAsync(index, {
         // background: true,
         name,
         unique,
@@ -16,16 +17,19 @@ Collection2.on("schema.attached", (collection, ss) => {
   }
 
   function dropIndex(indexName) {
-    Meteor.startup(() => {
+    Meteor.startup(async () => {
       try {
-        collection.dropIndexAsync(indexName);
+        await collection.dropIndexAsync(indexName);
       } catch (err) {
-        // no index with that name, which is what we want
+        // NamespaceNotFound and IndexNotFound both mean the index is absent.
+        if (err.code !== 26 && err.code !== 27) throw err;
       }
     });
   }
 
-  const propName = ss.version === 2 ? "mergedSchema" : "schema";
+  const propName = ss.version >= 2 ? "mergedSchema" : "schema";
+  // Collection2 5 also emits this event for non-SimpleSchema adapters.
+  if (typeof ss[propName] !== "function") return;
 
   // Loop over fields definitions and ensure collection indexes (server side only)
   const schema = ss[propName]();
