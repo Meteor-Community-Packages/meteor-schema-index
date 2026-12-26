@@ -71,6 +71,22 @@ You can use the `sparse` option along with the `index` and `unique` options to t
 
 All indexes are built in the background so indexing does *not* block other database queries.
 
+## Disabling Indexing
+
+To manage indexes yourself, set the following in your server settings before startup. Only boolean `true` disables automatic index creation and removal. This applies to every schema, including those attached by third-party packages, in development and production.
+
+Existing indexes remain in MongoDB. Without a unique index, MongoDB cannot enforce uniqueness for that field.
+
+```json
+{
+  "packages": {
+    "collection2": {
+      "disableIndexing": true
+    }
+  }
+}
+```
+
 ## Contributing
 
 Anyone is welcome to contribute. Fork, make and test your changes (`meteor test-packages ./`), and then submit a pull request.

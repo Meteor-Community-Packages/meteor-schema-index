@@ -148,3 +148,23 @@ describe('schema indexes', function () {
     });
   }
 });
+
+if (Meteor.isServer) {
+  describe('automatic indexing settings', () => {
+    it('skips schema index processing only for boolean true', () => {
+      const original = Meteor.settings.packages;
+      try {
+        for (const disableIndexing of [true, false, 'false', undefined]) {
+          Meteor.settings.packages = { collection2: { disableIndexing } };
+          let inspected = false;
+          const schema = { schema() { inspected = true; return {}; } };
+          Collection2.emit('schema.attached', collection, schema);
+          expect(inspected).to.equal(disableIndexing !== true);
+        }
+      } finally {
+        if (original === undefined) delete Meteor.settings.packages;
+        else Meteor.settings.packages = original;
+      }
+    });
+  });
+}

@@ -2,6 +2,7 @@
 
 ## 5.0.0
 
+- Set `Meteor.settings.packages.collection2.disableIndexing` to `true` to skip automatic index creation and removal.
 - Drop Meteor 2 support and require Meteor 3.1.2+.
 - Allow `aldeed:collection2@5.0.0` alongside the existing 4.x range.
 - Load Collection2 statically so schema attachment works immediately on both client and server.
