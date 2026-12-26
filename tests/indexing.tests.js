@@ -108,6 +108,27 @@ describe('schema indexes', function () {
       await expectDuplicate(() => collection.insertAsync({ title: 'second', profile: { email: 'same' } }));
     });
 
+    it('tolerates a missing nested index when index is false', async () => {
+      const target = new Mongo.Collection('missing_nested_index');
+      await target.createIndexAsync({ title: 1 }, { name: 'keep_title' });
+      const nested = new SimpleSchema({ email: { type: String, index: false } });
+      const schema = new SimpleSchema({ profile: { type: nested } });
+      // Run the scheduled operation directly so a rejected drop fails this test.
+      const startup = Meteor.startup;
+      const hooks = [];
+      try {
+        Meteor.startup = (hook) => hooks.push(hook);
+        Collection2.emit('schema.attached', target, schema);
+      } finally {
+        Meteor.startup = startup;
+      }
+      expect(hooks).to.have.lengthOf(1);
+      const operation = hooks[0]();
+      expect(operation).to.be.a('promise');
+      await operation;
+      expect((await target.rawCollection().indexes()).map((item) => item.name)).to.include('keep_title');
+    });
+
     it('drops an existing index with index: false', async () => {
       const target = new Mongo.Collection('drop_index');
       await target.createIndexAsync({ title: 1 }, { name: 'c2_title' });

@@ -23,7 +23,7 @@ The test app uses Meteor 3.5.3. CI tests Collection2 4.0.4 / SimpleSchema 1.13.1
 
 Meteor 2 is no longer supported. Upgrade to Meteor 3.1.2+ before installing schema-index 5, or stay on schema-index 4.x.
 
-Indexes inside nested SimpleSchema 3 instances are now created correctly. This includes unique indexes that older versions silently skipped. Check for duplicate values before upgrading; MongoDB will reject building a unique index over conflicting data.
+Indexes inside nested SimpleSchema 3 instances are now created correctly. This includes unique indexes that older versions silently skipped. Check for duplicate values before upgrading; MongoDB will reject building a unique index over conflicting data. Check for equivalent indexes created manually under different names. Conflicting indexes or duplicate data can prevent server startup.
 
 ## Usage
 
