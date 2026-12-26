@@ -79,9 +79,13 @@ describe('schema indexes', function () {
   });
 
   if (Meteor.isServer) {
+    it('ignores schemas without a SimpleSchema definition accessor', () => {
+      expect(() => Collection2.emit('schema.attached', collection, { type: 'object' })).not.to.throw();
+    });
+
     it('creates descending, sparse unique, and array indexes in MongoDB', async () => {
       const indexes = await waitForIndexes(collection, (list) =>
-        list.some((index) => index.name === 'c2_items.$.code'));
+        ['c2_title', 'c2_isbn', 'c2_items.$.code'].every((name) => list.some((index) => index.name === name)));
       const byName = Object.fromEntries(indexes.map((index) => [index.name, index]));
       expect(byName.c2_title.key).to.deep.equal({ title: -1 });
       expect(byName.c2_isbn).to.include({ unique: true, sparse: true });

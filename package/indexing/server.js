@@ -25,6 +25,8 @@ Collection2.on("schema.attached", (collection, ss) => {
   }
 
   const propName = ss.version >= 2 ? "mergedSchema" : "schema";
+  // Collection2 5 also emits this event for non-SimpleSchema adapters.
+  if (typeof ss[propName] !== "function") return;
 
   // Loop over fields definitions and ensure collection indexes (server side only)
   const schema = ss[propName]();
